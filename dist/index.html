@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <title>Aether Tower</title>
+  <style>
+    :html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d19;font-family:Georgia,'Times New Roman',serif} *{box-sizing:border-box} canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none} 
+    .hud{position:absolute;inset:0;pointer-events:none;color:#f7f2df}.top{position:absolute;top:18px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start}.brand{letter-spacing:.22em;font-size:12px;text-transform:uppercase;text-shadow:0 2px 10px #000}.brand b{display:block;font-size:25px;letter-spacing:.08em;margin-top:-2px}.step{font:12px Arial;text-transform:uppercase;letter-spacing:.18em;text-align:right}.step strong{display:block;font:42px Georgia;color:#fff5b5;margin-top:-3px}.mana{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:min(300px,42vw);text-align:center}.mana-label{font:10px Arial;letter-spacing:.24em;text-transform:uppercase}.mana-bar{height:7px;margin-top:7px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);overflow:hidden}.mana-fill{height:100%;width:100%;background:linear-gradient(90deg,#9ceaff,#ba82ff,#f6cafa);box-shadow:0 0 14px #b69cff}.toast{position:absolute;left:50%;top:21%;transform:translate(-50%,-50%);font-size:34px;opacity:0;text-shadow:0 3px 18px #000;transition:.35s}.toast.show{opacity:1;top:19%}.controls{position:absolute;left:20px;bottom:20px;display:flex;gap:8px;pointer-events:auto}.dpad{width:54px;height:54px;border:1px solid rgba(255,255,255,.18);background:rgba(8,12,26,.55);color:white;border-radius:50%;font-size:18px;backdrop-filter:blur(6px)}.jump{position:absolute;right:24px;bottom:25px;width:68px;height:68px;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(116,92,180,.42);color:white;font:11px Arial;text-transform:uppercase;letter-spacing:.12em;pointer-events:auto;backdrop-filter:blur(6px)}.desktop .controls{display:none}.start,.finish{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(45,54,90,.25),rgba(5,7,17,.88));pointer-events:auto}.panel{text-align:center;color:#fff;max-width:520px;padding:28px}.panel h1{font-weight:normal;font-size:clamp(42px,8vw,84px);line-height:.9;margin:0 0 18px;text-shadow:0 5px 30px #000}.panel p{color:#bfc7df;font:14px/1.7 Arial;max-width420px;margin:0 auto 24px}.panel button{border:1px solid #c9bafa;background:rgba(133,115,204,.25);color:white;padding:14px 28px;font:12px Arial;letter-spacing:.18em;text-transform:uppercase}.hidden{display:none!important}
+    @media(max-width:700px){.top{top:12px;left:12px;right:12px}.brand b{font-size:18px}.step strong{font-size:31px}.mana{bottom:105px}.controls{bottom:20px}.toast{top:30%}}
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div class="hud">
+    <div class="top"><div class="brand">THE ASCENT OF<b>AETHER</b></div><div class="step">Step<strong id="step">I</strong></div></div>
+    <div class="toast" id="toast">Step complete</div>
+    <div class="mana"><div class="mana-label">Aether</div><div class="mana-bar"><div class="mana-fill" id="mana"></div></div></div>
+    <div class="controls"><button class="dpad" id="left">◀</button><button class="dpad" id="right">▶</button></div>
+    <button class="jump" id="jump">Cast</button>
+  </div>
+  <div class="start" id="start"><div class="panel"><h1>Aether<br>Tower</h1><p>Climb the forgotten spire. Gather light, cast bridges, and survive each trial. A click or tap on Cast will shape the spell beneath you.</p><button id="begin">Begin the ascent</button></div></div>
+  <div class="finish hidden" id="finish"><div class="panel"><h1>The<br>Summit</h1><p id="finishText">You crossed the storm and reached the highest step.</p><button id="again">Climb again</button></div></div>
+<script>
+(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d');let W,H,dpr,started=false,won=false,last=0,t=0;const keys={};let px=180,py=0,vy=0,step=0,mana=100,scroll=0,shake=0,particles=[];const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+  const platforms=[];function rebuild(){platforms.length=0;let x=70,y=H-100;platforms.push({x:30,y:y,w:260,h:18,base:true});for(let i=0;i<10;i++){let gap=85+i*7, pw=Math.max(62,150-i*7);let dir=i%2?1:-1;x=Math.max(30,Math.min(W-pw-30,x+dir*(gap+(i%3)*18)));y-=95+i*4;platforms.push({x,y,w:pw,h:13,trial:i+1});}py=H-145;px=130;step=0;mana=100;scroll=0;}function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);rebuild();}addEventListener('resize',resize);resize();document.body.classList.toggle('desktop',matchMedia('(pointer:fine)').matches);
+  function cast(){if(!started||won||mana<18)return;mana-=18;shake=5;particles.push({x:px,y:py+24,vx:-1,vy:-2,n:18,life:1});let mag=step<3?95:step<6?82:70;platforms.push({x:px-mag/2,y:py+34,w:mag,h:10,spell:true,life:120});}
+  document.getElementById('jump').onpointerdown=e=>{e.preventDefault();cast();};addEventListener('keydown',e=>{keys[e.key.toLower,keys];});addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space')cast();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+  function bind(id,key){let el=document.getElementById(id);el.onpointerdown=e=>{e.preventDefault();keys[key]=true};el.onpointerup=el.onpointerleave=()=>keys[key]=false}bind('left','arrowleft');bind('right','arrowright');
+  document.getElementById('begin').onclick=()=>{document.getElementById('start').classList.add('hidden');started=true;last=performance.now();requestAnimationFrame(loop)};document.getElementById('again').onclick=()=>{document.getElementById('finish').classList.add('hidden');won=false;started=true;rebuild();last=performance.now()};
+  function loop(now){if(!started)return;let dt=Math.min(.033,(now-last)/1000||0);last=now;t+=dt;update(dt);draw();requestAnimationFrame(loop)}
+  function update(dt){if(won)return;let left=keys.arrowleft||keys.a,right=keys.arrowright||keys.d;let ax=(right?1:0)-(left?1:0);px+=ax*210*dt;px=Math.max(12,Math.min(W-24,px));vy+=760*dt;py+=vy*dt;mana=Math.min(100,mana+9*dt);
+    if(py>H+100){rebuild();document.getElementById('toast').textContent='The tower returns you';document.getElementById('toast').classList.add('show');setTimeout(()=>document.getElementById('toast').classList.remove('show'),1000)}
+    for(let i=platforms.length-1;i>=0;i--){let p=platforms[i];if(p.spell)p.life-=dt*60;if(p.life!==undefined&&p.life<=0){platforms.splice(i,1);continue}if(vy>0&&py+18>=p.y&&py+18-p.y<18&&px+16>p.x&&px-16<p.x+p.w){if(p.y<py+18){py=p.y-18;vy=-365-Math.min(step*8,30)}}}
+    let topTarget=py-H*.42;if(topTarget<scroll)scroll=topTarget;let highest=10000;platforms.forEach(p=>{if(p.trial&&p.y<p.y){}});
+    // determine progress from platform trials reached
+    let screenPy=py-scroll;if(py<platforms[1].y){ }
+    for(let i=1;i<platforms.length;i++){let p=platforms[i];if(p.trial&&py<p.y+10&&py>p.y-40&&px>p.x-25&&px<p.x+p.w+25&&p.trial>step){step=p.trial;document.getElementById('step').textContent=roman[step-1]||'X';document.getElementById('toast').textContent=['Trial complete','Aether stirs','The wind rises','The stones shift','Storm begins','The veil thins','Gravity falters','Ancient power','The final ascent','Summit reached'][step-1];document.getElementById('toast').classList.add('show');setTimeout(()=>document.getElementById('toast').classList.remove('show'),1100);if(step===10){won=true;started=false;setTimeout(()=>document.getElementById('finish').classList.remove('hidden'),500)}}}
+    document.getElementById('mana').style.width=mana+'%';particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=dt;p.vy+=1});particles=particles.filter(p=>p.life>0);shake*=.85;
+  }
+  function starfield(){let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#11162d');grad.addColorStop(.55,'#202844');grad.addColorStop(1,'#080a14');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(224,229,255,.55)';for(let i=0;i<55;i++){let x=(i*137.5)%W,y=(i*i*19)%Math.max(H,900)-((scroll*.12)%900);if(y<0)y+=900;ctx.globalAlpha=.25+(i%5)*.12;ctx.fillRect(x,y,1+(i%3),1+(i%3))}ctx.globalAlpha=1}
+  function draw(){ctx.save();if(shake>0)ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);starfield();ctx.translate(0,-scroll);
+    // tower silhouette
+    ctx.fillStyle='rgba(5,8,18,.72)';ctx.beginPath();ctx.moveTo(W*.5-80,H+300);ctx.lineTo(W*.5-260,scroll-500);ctx.lineTo(W*.5+260,scroll-500);ctx.lineTo(W*.5+80,H+300);ctx.closePath();ctx.fill();
+    platforms.forEach(p=>{ctx.save();ctx.shadowColor=p.spell?'#dcbaff':'#7e84b2';ctx.shadowBlur=p.spell?18:5;ctx.fillStyle=p.spell?'#d6b9ff':(p.trial?'#9d9bb7':'#77758d');ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='rgba(255,255,220,.75)';ctx.fillRect(p.x,p.y,p.w,2);ctx.restore();});
+    // player
+    ctx.save();ctx.translate(px,py);ctx.shadowColor='#b5dfff';ctx.shadowBlur=18;ctx.fillStyle='#e9e4ff';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(10,10);ctx.lineTo(-10,10);ctx.closePath();ctx.fill();ctx.fillStyle='#b9a9ff';ctx.fillRect(-4,8,8,14);ctx.restore();particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle='#caafff';ctx.fillRect(p.x,p.y,3,3)});ctx.globalAlpha=1;ctx.restore()
+  }
+})();
+</script>
+</body>
+</html>

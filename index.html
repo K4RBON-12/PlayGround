@@ -2,161 +2,51 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <title>Aether Ascendant</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <title>Aether Tower</title>
   <style>
-    :root { --ink:#eef7ff; --cyan:#65e9ff; --violet:#b59cff; --gold:#ffd36a; }
-    * { box-sizing:border-box; }
-    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#050711; color:var(--ink); font-family:Georgia,"Times New Roman",serif; }
-    canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
-    .grain { position:absolute; inset:0; pointer-events:none; opacity:.07; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E"); }
-    #hud { position:absolute; inset:0; pointer-events:none; }
-    .topbar { position:absolute; left:28px; right:28px; top:22px; display:flex; align-items:flex-start; justify-content:space-between; }
-    .brand { text-transform:uppercase; letter-spacing:.24em; font-size:11px; color:#cbd9ea; }
-    .brand b { display:block; margin-top:5px; font-size:17px; letter-spacing:.12em; color:white; }
-    .mana { width:min(260px,30vw); }
-    .mana-label { display:flex; justify-content:space-between; font-family:system-ui,sans-serif; font-size:10px; letter-spacing:.16em; text-transform:uppercase; margin-bottom:7px; }
-    .mana-track { height:5px; background:rgba(155,178,218,.15); border:1px solid rgba(164,213,255,.18); }
-    #manaFill { height:100%; width:100%; background:linear-gradient(90deg,#9a72ff,#66ddff); box-shadow:0 0 12px #79bfff; transition:width .12s; }
-    #levelCard { position:absolute; top:84px; left:50%; transform:translateX(-50%); text-align:center; text-shadow:0 2px 18px #000; }
-    #levelCard .eyebrow { font-family:system-ui,sans-serif; font-size:9px; letter-spacing:.35em; text-transform:uppercase; color:#8fc4d8; }
-    #levelCard h1 { margin:4px 0 0; font-size:22px; font-weight:normal; letter-spacing:.08em; }
-    #objective { position:absolute; left:28px; bottom:28px; font-size:12px; color:#bfcfdf; letter-spacing:.04em; }
-    #objective strong { display:block; margin-bottom:5px; color:#fff; font-size:14px; }
-    #ability { position:absolute; right:28px; bottom:28px; display:flex; gap:8px; }
-    .spell { width:62px; height:62px; border:1px solid rgba(188,225,255,.22); border-radius:50%; background:rgba(8,12,26,.72); display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:system-ui,sans-serif; box-shadow:inset 0 0 18px rgba(121,170,255,.08),0 7px 30px rgba(0,0,0,.25); }
-    .spell.active { border-color:rgba(117,225,255,.85); box-shadow:0 0 22px rgba(91,193,255,.22),inset 0 0 18px rgba(117,225,255,.12); }
-    .spell .icon { font-size:20px; line-height:19px; }
-    .spell .key { font-size:8px; letter-spacing:.12em; color:#9bb1c7; margin-top:5px; }
-    #message { position:absolute; left:50%; top:39%; transform:translate(-50%,50%); text-align:center; opacity:0; transition:.35s; text-shadow:0 3px 20px #000; }
-    #message.show { opacity:1; }
-    #message h2 { margin:0; font-size:34px; font-weight:normal; letter-spacing:.08em; }
-    #message p { margin:8px 0 0; font-family:system-ui,sans-serif; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:#cfeaff; }
-    #start { position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 43%,rgba(24,35,66,.28),rgba(3,5,12,.72)); backdrop-filter:blur(3px); }
-    #start.hidden { display:none; }
-    .panel { width:min(520px,calc(100vw - 40px)); text-align:center; }
-    .sigil { width:76px; height:76px; margin:0 auto 18px; border:1px solid rgba(129,211,255,.55); transform:rotate(45deg); border-radius:50%; box-shadow:0 0 35px rgba(88,169,255,.18),inset 0 0 22px rgba(152,112,255,.15); }
-    .sigil:before { content:""; position:absolute; width:38px; height:38px; left:18px; top:18px; border:1px solid rgba(224,239,255,.7); transform:rotate(45deg); }
-    .panel .kicker { font-family:system-ui,sans-serif; font-size:9px; letter-spacing:.42em; text-transform:uppercase; color:#91bed7; }
-    .panel h1 { margin:10px 0 12px; font-size:clamp(42px,7vw,68px); line-height:.9; font-weight:normal; letter-spacing:.02em; }
-    .panel p { max-width:430px; margin:0 auto 28px; color:#bdc9da; font-size:14px; line-height:1.6; }
-    button { pointer-events:auto; cursor:pointer; border:1px solid rgba(161,220,255,.55); background:rgba(10,19,38,.86); color:white; min-height:48px; padding:0 28px; font-family:Georgia,serif; letter-spacing:.16em; text-transform:uppercase; box-shadow:0 10px 38px rgba(0,0,0,.35); }
-    button:hover { background:rgba(28,48,78,.92); }
-    #touch { display:none; position:absolute; inset:auto 18px 20px; justify-content:space-between; pointer-events:none; }
-    #touch button { width:64px; height:64px; min-height:64px; padding:0; border-radius:50%; background:rgba(8,14,27,.72); font-size:18px; }
-    #touchLeft,#touchRight { display:flex; gap:8px; }
-    @media (pointer:coarse) { #touch { display:flex; } #ability { display:none; } #objective { bottom:94px; } }
-    @media (max-width:600px) { .topbar { left:16px; right:16px; top:14px; } .brand b { font-size:13px; } .mana { width:150px; } #levelCard { top:70px; } #levelCard h1 { font-size:17px; } #objective { left:16px; bottom:98px; } }
+    :html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d19;font-family:Georgia,'Times New Roman',serif} *{box-sizing:border-box} canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none} 
+    .hud{position:absolute;inset:0;pointer-events:none;color:#f7f2df}.top{position:absolute;top:18px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start}.brand{letter-spacing:.22em;font-size:12px;text-transform:uppercase;text-shadow:0 2px 10px #000}.brand b{display:block;font-size:25px;letter-spacing:.08em;margin-top:-2px}.step{font:12px Arial;text-transform:uppercase;letter-spacing:.18em;text-align:right}.step strong{display:block;font:42px Georgia;color:#fff5b5;margin-top:-3px}.mana{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:min(300px,42vw);text-align:center}.mana-label{font:10px Arial;letter-spacing:.24em;text-transform:uppercase}.mana-bar{height:7px;margin-top:7px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);overflow:hidden}.mana-fill{height:100%;width:100%;background:linear-gradient(90deg,#9ceaff,#ba82ff,#f6cafa);box-shadow:0 0 14px #b69cff}.toast{position:absolute;left:50%;top:21%;transform:translate(-50%,-50%);font-size:34px;opacity:0;text-shadow:0 3px 18px #000;transition:.35s}.toast.show{opacity:1;top:19%}.controls{position:absolute;left:20px;bottom:20px;display:flex;gap:8px;pointer-events:auto}.dpad{width:54px;height:54px;border:1px solid rgba(255,255,255,.18);background:rgba(8,12,26,.55);color:white;border-radius:50%;font-size:18px;backdrop-filter:blur(6px)}.jump{position:absolute;right:24px;bottom:25px;width:68px;height:68px;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(116,92,180,.42);color:white;font:11px Arial;text-transform:uppercase;letter-spacing:.12em;pointer-events:auto;backdrop-filter:blur(6px)}.desktop .controls{display:none}.start,.finish{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(45,54,90,.25),rgba(5,7,17,.88));pointer-events:auto}.panel{text-align:center;color:#fff;max-width:520px;padding:28px}.panel h1{font-weight:normal;font-size:clamp(42px,8vw,84px);line-height:.9;margin:0 0 18px;text-shadow:0 5px 30px #000}.panel p{color:#bfc7df;font:14px/1.7 Arial;max-width420px;margin:0 auto 24px}.panel button{border:1px solid #c9bafa;background:rgba(133,115,204,.25);color:white;padding:14px 28px;font:12px Arial;letter-spacing:.18em;text-transform:uppercase}.hidden{display:none!important}
+    @media(max-width:700px){.top{top:12px;left:12px;right:12px}.brand b{font-size:18px}.step strong{font-size:31px}.mana{bottom:105px}.controls{bottom:20px}.toast{top:30%}}
   </style>
 </head>
 <body>
-  <canvas id="game"></canvas><div class="grain"></div>
-  <div id="hud">
-    <div class="topbar"><div class="brand">The Aether Trials<b>Aether Ascendant</b></div><div class="mana"><div class="mana-label"><span>Spirit</span><span id="manaText">100</span></div><div class="mana-track"><div id="manaFill"></div></div></div></div>
-    <div id="levelCard"><div class="eyebrow" id="levelEyebrow">Trial I</div><h1 id="levelName">The Lower Spire</h1></div>
-    <div id="objective"><strong id="objectiveTitle">Reach the awakening rune</strong><span id="objectiveText">The tower tests every step</span></div>
-    <div id="ability"><div class="spell active" id="blinkSpell"><span class="icon">✦</span><span class="key">SPACE</span></div><div class="spell" id="dashSpell"><span class="icon">↯</span><span class="key">SHIFT</span></div></div>
-    <div id="message"><h2 id="messageTitle"></h2><p id="messageText"></p></div>
+  <canvas id="game"></canvas>
+  <div class="hud">
+    <div class="top"><div class="brand">THE ASCENT OF<b>AETHER</b></div><div class="step">Step<strong id="step">I</strong></div></div>
+    <div class="toast" id="toast">Step complete</div>
+    <div class="mana"><div class="mana-label">Aether</div><div class="mana-bar"><div class="mana-fill" id="mana"></div></div></div>
+    <div class="controls"><button class="dpad" id="left">◀</button><button class="dpad" id="right">▶</button></div>
+    <button class="jump" id="jump">Cast</button>
   </div>
-  <div id="start"><div class="panel"><div class="sigil"></div><div class="kicker">An ascent in seven trials</div><h1>AETHER<br>ASCENDANT</h1><p>Climb the abandoned tower. Gather light, cross the ruins, and use your magic to shape the path upward.</p><button id="begin">Begin the ascent</button></div></div>
-  <div id="touch"><div id="touchLeft"><button data-key="left">‹</button><button data-key="right">›</button></div><button id="touchJump">✦</button></div>
+  <div class="start" id="start"><div class="panel"><h1>Aether<br>Tower</h1><p>Climb the forgotten spire. Gather light, cast bridges, and survive each trial. A click or tap on Cast will shape the spell beneath you.</p><button id="begin">Begin the ascent</button></div></div>
+  <div class="finish hidden" id="finish"><div class="panel"><h1>The<br>Summit</h1><p id="finishText">You crossed the storm and reached the highest step.</p><button id="again">Climb again</button></div></div>
 <script>
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-let W,H,DPR,started=false,won=false,last=0,t=0;
-const keys={};
-const player={x:0,y:0,vx:0,vy:0,r:14,ground:false,face:1,trail:[],blinkCd:0,dashCd:0};
-let platforms=[],runes=[],particles=[],cameraY=0,level=0,score=0,mana=100;
-const levels=[
- {name:'The Lower Spire',color:'#68a8d8'},
- {name:'The Shattered Stair',color:'#7896df'},
- {name:'The Violet Archive',color:'#9a72cb'},
- {name:'The Wind Vault',color:'#55b7bc'},
- {name:'The Frozen Eye',color:'#78aeca'},
- {name:'The Ember Crown',color:'#d18a68'},
- {name:'The Celestial Gate',color:'#d3b36c'}
-];
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);} addEventListener('resize',resize);resize();
-function makeLevel(n){
-  level=n; platforms=[]; runes=[]; particles=[];
-  const base=H-100, gap=115+n*5;
-  platforms.push({x:W*.5-110,y:base,w:220,h:18,kind:'base'});
-  let x=W*.5, y=base;
-  for(let i=0;i<7+n;i++){
-    const maxWide=Math.max(55,120-n*7);
-    const w=maxWide+Math.random()*45;
-    const dir=i%2?(Math.random()>.5?1:-1):(i%3?1:-1);
-    x=Math.max(45+W*.05,Math.min(W-45-W*.05,x+dir*(75+Math.random()*90)));
-    y-=gap-Math.min(n*3,22);
-    const moving=n>=2&&i%3===1;
-    platforms.push({x:x-w/2,y,w,h:15,kind:moving?'moving':'stone',baseX:x-w/2,phase:i*.8,moving,speed:.45+n*.04});
-    if(i===3+n%3)runes.push({x:x,y:y-28,got:false});
+(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d');let W,H,dpr,started=false,won=false,last=0,t=0;const keys={};let px=180,py=0,vy=0,step=0,mana=100,scroll=0,shake=0,particles=[];const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+  const platforms=[];function rebuild(){platforms.length=0;let x=70,y=H-100;platforms.push({x:30,y:y,w:260,h:18,base:true});for(let i=0;i<10;i++){let gap=85+i*7, pw=Math.max(62,150-i*7);let dir=i%2?1:-1;x=Math.max(30,Math.min(W-pw-30,x+dir*(gap+(i%3)*18)));y-=95+i*4;platforms.push({x,y,w:pw,h:13,trial:i+1});}py=H-145;px=130;step=0;mana=100;scroll=0;}function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);rebuild();}addEventListener('resize',resize);resize();document.body.classList.toggle('desktop',matchMedia('(pointer:fine)').matches);
+  function cast(){if(!started||won||mana<18)return;mana-=18;shake=5;particles.push({x:px,y:py+24,vx:-1,vy:-2,n:18,life:1});let mag=step<3?95:step<6?82:70;platforms.push({x:px-mag/2,y:py+34,w:mag,h:10,spell:true,life:120});}
+  document.getElementById('jump').onpointerdown=e=>{e.preventDefault();cast();};addEventListener('keydown',e=>{keys[e.key.toLower,keys];});addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space')cast();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+  function bind(id,key){let el=document.getElementById(id);el.onpointerdown=e=>{e.preventDefault();keys[key]=true};el.onpointerup=el.onpointerleave=()=>keys[key]=false}bind('left','arrowleft');bind('right','arrowright');
+  document.getElementById('begin').onclick=()=>{document.getElementById('start').classList.add('hidden');started=true;last=performance.now();requestAnimationFrame(loop)};document.getElementById('again').onclick=()=>{document.getElementById('finish').classList.add('hidden');won=false;started=true;rebuild();last=performance.now()};
+  function loop(now){if(!started)return;let dt=Math.min(.033,(now-last)/1000||0);last=now;t+=dt;update(dt);draw();requestAnimationFrame(loop)}
+  function update(dt){if(won)return;let left=keys.arrowleft||keys.a,right=keys.arrowright||keys.d;let ax=(right?1:0)-(left?1:0);px+=ax*210*dt;px=Math.max(12,Math.min(W-24,px));vy+=760*dt;py+=vy*dt;mana=Math.min(100,mana+9*dt);
+    if(py>H+100){rebuild();document.getElementById('toast').textContent='The tower returns you';document.getElementById('toast').classList.add('show');setTimeout(()=>document.getElementById('toast').classList.remove('show'),1000)}
+    for(let i=platforms.length-1;i>=0;i--){let p=platforms[i];if(p.spell)p.life-=dt*60;if(p.life!==undefined&&p.life<=0){platforms.splice(i,1);continue}if(vy>0&&py+18>=p.y&&py+18-p.y<18&&px+16>p.x&&px-16<p.x+p.w){if(p.y<py+18){py=p.y-18;vy=-365-Math.min(step*8,30)}}}
+    let topTarget=py-H*.42;if(topTarget<scroll)scroll=topTarget;let highest=10000;platforms.forEach(p=>{if(p.trial&&p.y<p.y){}});
+    // determine progress from platform trials reached
+    let screenPy=py-scroll;if(py<platforms[1].y){ }
+    for(let i=1;i<platforms.length;i++){let p=platforms[i];if(p.trial&&py<p.y+10&&py>p.y-40&&px>p.x-25&&px<p.x+p.w+25&&p.trial>step){step=p.trial;document.getElementById('step').textContent=roman[step-1]||'X';document.getElementById('toast').textContent=['Trial complete','Aether stirs','The wind rises','The stones shift','Storm begins','The veil thins','Gravity falters','Ancient power','The final ascent','Summit reached'][step-1];document.getElementById('toast').classList.add('show');setTimeout(()=>document.getElementById('toast').classList.remove('show'),1100);if(step===10){won=true;started=false;setTimeout(()=>document.getElementById('finish').classList.remove('hidden'),500)}}}
+    document.getElementById('mana').style.width=mana+'%';particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=dt;p.vy+=1});particles=particles.filter(p=>p.life>0);shake*=.85;
   }
-  const top=platforms[platforms.length-1]; runes.push({x:top.x+top.w/2,y:top.y-32,got:false,goal:true});
-  player.x=W*.5; player.y=base-28; player.vx=0; player.vy=0; player.trail=[]; cameraY=Math.max(0,base-H*.65);
-  mana=100;
-  document.getElementById('levelEyebrow').textContent=`Trial ${['I','II','III','IV','V','VI','VII'][n]}`;
-  document.getElementById('levelName').textContent=levels[n].name;
-  document.getElementById('objectiveTitle').textContent=n===6?'Open the celestial gate':'Reach the awakening rune';
-  document.getElementById('objectiveText').textContent=n<2?'The tower tests every step':n<5?'Aether obeys the patient':'One fall must not break you';
-  showMessage(`Trial ${['I','II','III','IV','V','VI','VII'][n]}`,levels[n].name);
-}
-function showMessage(a,b){const m=document.getElementById('message');document.getElementById('messageTitle').textContent=a;document.getElementById('messageText').textContent=b;m.classList.add('show');clearTimeout(showMessage.t);showMessage.t=setTimeout(()=>m.classList.remove('show'),1800);}
-function restart(){makeLevel(level);}
-function update(dt){
-  if(!started||won)return;
-  t+=dt;
-  const acc=0.72,friction=.82;
-  if(keys.ArrowLeft||keys.KeyA||keys.touchLeft){player.vx-=acc;player.face=-1}
-  if(keys.ArrowRight||keys.KeyD||keys.touchRight){player.vx+=acc;player.face=1}
-  player.vx*=friction; player.vx=Math.max(-6,Math.min(6,player.vx));
-  player.vy+=.48; player.vy=Math.min(12,player.vy);
-  for(const p of platforms)if(p.moving)p.x=p.baseX+Math.sin(t*p.speed+p.phase)*55;
-  const prevY=player.y;
-  player.x+=player.vx;player.y+=player.vy;player.ground=false;
-  if(player.x<player.r){player.x=player.r;player.vx*=-.25} if(player.x>W-player.r){player.x=W-player.r;player.vx*=-.25}
-  for(const p of platforms){
-    if(player.vy>=0&&prevY+player.r<=p.y+4&&player.y+player.r>=p.y&&player.x+player.r>p.x&&player.x-player.r<p.x+p.w){
-      player.y=p.y-player.r;player.vy=0;player.ground=true;
-      if(p.moving)player.x+=Math.cos(t*p.speed+p.phase)*.5;
-    }
+  function starfield(){let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#11162d');grad.addColorStop(.55,'#202844');grad.addColorStop(1,'#080a14');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(224,229,255,.55)';for(let i=0;i<55;i++){let x=(i*137.5)%W,y=(i*i*19)%Math.max(H,900)-((scroll*.12)%900);if(y<0)y+=900;ctx.globalAlpha=.25+(i%5)*.12;ctx.fillRect(x,y,1+(i%3),1+(i%3))}ctx.globalAlpha=1}
+  function draw(){ctx.save();if(shake>0)ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);starfield();ctx.translate(0,-scroll);
+    // tower silhouette
+    ctx.fillStyle='rgba(5,8,18,.72)';ctx.beginPath();ctx.moveTo(W*.5-80,H+300);ctx.lineTo(W*.5-260,scroll-500);ctx.lineTo(W*.5+260,scroll-500);ctx.lineTo(W*.5+80,H+300);ctx.closePath();ctx.fill();
+    platforms.forEach(p=>{ctx.save();ctx.shadowColor=p.spell?'#dcbaff':'#7e84b2';ctx.shadowBlur=p.spell?18:5;ctx.fillStyle=p.spell?'#d6b9ff':(p.trial?'#9d9bb7':'#77758d');ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='rgba(255,255,220,.75)';ctx.fillRect(p.x,p.y,p.w,2);ctx.restore();});
+    // player
+    ctx.save();ctx.translate(px,py);ctx.shadowColor='#b5dfff';ctx.shadowBlur=18;ctx.fillStyle='#e9e4ff';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(10,10);ctx.lineTo(-10,10);ctx.closePath();ctx.fill();ctx.fillStyle='#b9a9ff';ctx.fillRect(-4,8,8,14);ctx.restore();particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle='#caafff';ctx.fillRect(p.x,p.y,3,3)});ctx.globalAlpha=1;ctx.restore()
   }
-  if(player.blinkCd>0)player.blinkCd-=dt;if(player.dashCd>0)player.dashCd-=dt;
-  mana=Math.min(100,mana+dt*.045);
-  document.getElementById('manaFill').style.width=mana+'%';document.getElementById('manaText').textContent=Math.ceil(mana);
-  for(const r of runes){const d=Math.hypot(player.x-r.x,player.y-r.y);if(d<28&&!r.got){r.got=true;mana=100;burst(r.x,r.y,r.goal?'#ffd36a':'#72dfff',28);if(r.goal){levelComplete();}}}
-  player.trail.push({x:player.x,y:player.y,a:1});if(player.trail.length>12)player.trail.shift();player.trail.forEach(v=>v.a-=.07);
-  for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.life-=dt*.018}
-  particles=particles.filter(p=>p.life>0);
-  if(player.y-cameraY>H*.72)cameraY+=(player.y-H*.72-cameraY)*.04;
-  if(player.y>cameraY+H+100||player.y-cameraY>H-20) { burst(player.x,player.y,'#8bdcff',18); restart(); }
-}
-function levelComplete(){won=true;burst(player.x,player.y,'#fff1a6',60);showMessage(level===6?'The summit is yours':'Trial complete','Aether stirs within you');setTimeout(()=>{won=false;if(level<6)makeLevel(level+1);else {won=true;showMessage('Ascension complete','The tower remembers your name');document.getElementById('begin').textContent='Ascend again';document.getElementById('start').classList.remove('hidden');}},2200);}
-function burst(x,y,c,n=12){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c,life:1})}}
-function jump(){if(!started||won)return;if(player.ground){player.vy=-11.2;player.ground=false;burst(player.x,player.y+12,'#8bdcff',5)}}
-function blink(){if(!started||won||player.blinkCd>0||mana<25)return;mana-=25;player.blinkCd=25;player.vx=player.face*8;player.vy=-4;const bx=player.x,by=player.y;player.x+=player.face*82;for(let i=0;i<16;i++)particles.push({x:bx+(player.x-bx)*Math.random(),y:by+(player.y-by)*Math.random(),vx:(Math.random-.5)*2,vy:(Math.random-.5)*2,c:'#75dbff',life:1});}
-function dash(){if(!started||won||player.dashCd>0||mana<35)return;mana-=35;player.dashCd=35;player.vx=player.face*13;burst(player.x,player.y,'#b79cff',12)}
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')jump();if(e.code==='ShiftLeft'||e.code==='ShiftRight')dash();if(e.code==='KeyE'||e.code==='KeyJ')blink();});
-addEventListener('keyup',e=>keys[e.code]=false);
-for(const b of document.querySelectorAll('[data-key]')){const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventPreventDefault?.();keys[k==='left'?'touchLeft':'touchRight']=true});b.addEventListener('pointerup',()=>keys[k==='left'?'touchLeft':'touchRight']=false);b.addEventListener('pointerleave',()=>keys[k==='left'?'touchLeft':'touchRight']=false)}
-document.getElementById('touchJump').addEventListener('pointerdown',jump);
-document.getElementById('blinkSpell').addEventListener('pointerdown',blink);document.getElementById('dashSpell').addEventListener('pointerdown',dash);
-document.getElementById('begin').addEventListener('click',()=>{if(won&&level===6){won=false;level=0}started=true;document.getElementById('start').classList.add('hidden');makeLevel(level===6?0:level);});
-function draw(){
-  ctx.clearRect(0,0,W,H);
-  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#090d20');sky.addColorStop(.55,'#10172a');sky.addColorStop(1,'#1a1c31');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-  // distant tower silhouette
-  ctx.save();ctx.translate(0,-cameraY*.08);ctx.fillStyle='rgba(4,7,18,.7)';ctx.beginPath();ctx.moveTo(W*.38,H);ctx.lineTo(W*.43,-100);ctx.lineTo(W*.57,-100);ctx.lineTo(W*.62,H);ctx.fill();ctx.restore();
-  // stars
-  ctx.fillStyle='rgba(180,210,255,.35)';for(let i=0;i<50;i++){const x=(i*137.5)%W,y=((i*83.3)-cameraY*.12)%H;if(y>0){ctx.globalAlpha=.25+.25*Math.sin(t+i);ctx.fillRect(x,y,1,1)}}ctx.globalAlpha=1;
-  ctx.save();ctx.translate(0,-cameraY);
-  for(let i=0;i<platforms.length;i++){const p=platforms[i];ctx.fillStyle=p.kind==='moving'?'#8aa6bd':'#343a50';ctx.beginPath();ctx.roundRect(p.x,p.y,p.w,p.h,5);ctx.fill();ctx.fillStyle='rgba(178,210,226,.22)';ctx.fillRect(p.x+5,p.y+2,p.w-10,2);if(p.kind==='stone'){ctx.strokeStyle='rgba(144,163,190,.18)';ctx.beginPath();ctx.moveTo(p.x+p.w*.5,p.y);ctx.lineTo(p.x+p.w*.5,p.y+p.h);ctx.stroke();}}
-  for(const r of runes)if(!r.got){const pulse=1+.12*Math.sin(t*3);ctx.save();ctx.translate(r.x,r.y);ctx.rotate(t*.35);ctx.strokeStyle=r.goal?'#ffd978':'#74d8ff';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=(i%2?8:18)*pulse;ctx[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.stroke();ctx.rotate(-t*.7);ctx.strokeRect(-7,-7,14,14);ctx.restore();ctx.fillStyle=r.goal?'rgba(255,211,106,.12)':'rgba(100,213,255,.12)';ctx.beginPath();ctx.arc(r.x,r.y,22+Math.sin(t*3)*3,0,Math.PI*2);ctx.fill();}
-  for(const p of player.trail){ctx.globalAlpha=Math.max(0,p.a)*.35;ctx.fillStyle='#74dfff';ctx.beginPath();ctx.arc(p.x,p.y,player.r*.7,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
-  ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle='rgba(129,215,255,.22)';ctx.beginPath();ctx.ellipse(0,13,16,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d9ecf7';ctx.beginPath();ctx.moveTo(-9,-13);ctx.quadraticCurveTo(-14,5,-7,14);ctx.lineTo(7,14);ctx.quadraticCurveTo(14,5,9,-13);ctx.closePath();ctx.fill();ctx.fillStyle='#202743';ctx.beginPath();ctx.moveTo(-11,-11);ctx.quadraticCurveTo(0,-23,11,-11);ctx.lineTo(8,-5);ctx.quadraticCurveTo(0,-12,-8,-5);ctx.closePath();ctx.fill();ctx.fillStyle='#65dcff';ctx.beginPath();ctx.arc(player.face*3,-2,3,0,Math.PI*2);ctx.fill();ctx.restore();
-  for(const p of particles){ctx.globalAlpha=p.life;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,1.5+p.life*2,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
-  ctx.restore();
-}
-function loop(now){const dt=Math.min(2,(now-last)/16.67||1);last=now;update(dt);draw();requestAnimationFrame(loop)}makeLevel(0);requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
